@@ -5,26 +5,31 @@ import pandas as pd
 import streamlit as st
 import shap
 import matplotlib.pyplot as plt
+import joblib
 
 # ==========================================
-# 1. GESTION DU CHEMIN ET CHARGEMENT DU MODÈLE
+# 1. GESTION DU CHEMIN ET CHARGEMENT DES ARTEFACTS
 # ==========================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "model_scoring_credit.pkl")
+EXPLAINER_PATH = os.path.join(BASE_DIR, "shap_explainer_credit.pkl")
 
 @st.cache_resource
-def load_model():
+def load_artifacts():
     if not os.path.exists(MODEL_PATH):
         st.error(f"Fichier modèle introuvable à l'emplacement : {MODEL_PATH}")
         st.stop()
-    with open(MODEL_PATH, "rb") as f:
-        return pickle.load(f)
+    if not os.path.exists(EXPLAINER_PATH):
+        st.error(f"Fichier explainer SHAP introuvable à l'emplacement : {EXPLAINER_PATH}")
+        st.stop()
+        
+    # Chargement du modèle XGBoost et de l'explainer figé en R&D
+    model = joblib.load(MODEL_PATH)
+    explainer = joblib.load(EXPLAINER_PATH)
+    return model, explainer
 
-model = load_model()
-
-# Initialisation de l'explicateur SHAP pour les modèles d'arbres
-explainer = shap.TreeExplainer(model)
+model, explainer = load_artifacts()
 
 # Ordre exact des colonnes requis par le modèle XGBoost
 EXACT_FEATURES_ORDER = [
@@ -54,7 +59,6 @@ st.title("Système d'Octroi de Crédit — Risque & Conformité")
 st.caption("Application d'évaluation du risque de défaut de paiement à l'horizon 2 ans — Version Audit")
 st.markdown("---")
 
-# Suppression de l'onglet Statistiques de Portefeuille ici
 tab_simulation, tab_explicabilite = st.tabs([
     "Évaluation du Dossier", 
     "Analyse de Justification (SHAP)"
