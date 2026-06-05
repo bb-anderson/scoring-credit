@@ -54,7 +54,3 @@ streamlit run app.py
 - Déséquilibre de classes corrigé via scale_pos_weight=14 — le dataset contient 93.3% de bons payeurs et 6.7% de défauts.
 - Comparaison RandomForest (AUC 0.836, recall défaut 20%) vs XGBoost (AUC 0.849, recall défaut 70%).
 - L'explainer SHAP est sérialisé depuis la phase d'entraînement pour garantir la stabilité de la expected_value en production.
-
----
-
-Colle ça dans ton README.md sur GitHub, puis push. On déploie ensuite ?
